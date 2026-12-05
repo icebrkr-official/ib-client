@@ -6,21 +6,32 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "create-super-admin": "tsx --conditions=react-server scripts/create-super-admin.ts",
+    "seed:vignan": "tsx --conditions=react-server scripts/seed-vignan.ts",
+    "emulators": "firebase emulators:start --only firestore"
   },
   "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "lucide-react": "^1.88.0",
     "next": "16.5.0",
+    "nodemailer": "^10.6.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

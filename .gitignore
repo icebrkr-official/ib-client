@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# firebase
+.firebase/
+*-debug.log
+firebase-export-*/
+!.env.example
+
+# service-account keys (never commit)
+service-account*.json
+*-firebase-adminsdk-*.json

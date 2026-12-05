@@ -1,26 +1,74 @@
 @import "tailwindcss";
 
+/*
+ * icebrkr brand, taken from the logo (public/icon.jpeg):
+ *   ink #111111 on white, with the three signal dots red #FC3933 · amber #FDA520 · green #4CAA2A.
+ * "brand" is the ink/neutral scale, "accent" is the logo amber, "signal-*" are the dot colours.
+ */
+@theme {
+  --color-brand-50: #f6f6f5;
+  --color-brand-100: #ececea;
+  --color-brand-200: #d7d7d4;
+  --color-brand-300: #b5b5b1;
+  --color-brand-400: #8b8b87;
+  --color-brand-500: #64645f;
+  --color-brand-600: #474744;
+  --color-brand-700: #303030;
+  --color-brand-800: #1f1f1f;
+  --color-brand-900: #111111;
+  --color-brand-950: #0a0a0a;
+
+  --color-accent-50: #fff8eb;
+  --color-accent-100: #feedc8;
+  --color-accent-200: #fedb91;
+  --color-accent-300: #fdc75a;
+  --color-accent-400: #fdb637;
+  --color-accent-500: #fda520;
+  --color-accent-600: #e0850a;
+  --color-accent-700: #b4640b;
+
+  --color-signal-red: #fc3933;
+  --color-signal-amber: #fda520;
+  --color-signal-green: #4caa2a;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f6f6f5;
+  color: #111111;
+}
+
+/* Subtle focus ring used across inputs and buttons. */
+.focus-ring {
+  @apply outline-none focus-visible:ring-2 focus-visible:ring-accent-400 focus-visible:ring-offset-1;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-toast-in {
+  animation: toast-in 0.18s ease-out;
+}
+
+dialog::backdrop {
+  background: rgb(10 10 10 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+/* The logo's red · amber · green signal bar, used as a brand accent line. */
+.signal-bar {
+  background: linear-gradient(90deg, #fc3933 0 33.3%, #fda520 33.3% 66.6%, #4caa2a 66.6% 100%);
 }
