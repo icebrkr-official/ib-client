@@ -58,8 +58,7 @@ Fill in `.env.local` (all variables are documented in [`.env.example`](.env.exam
 | Variable | Notes |
 | --- | --- |
 | `APP_URL` | Public URL, used in email links |
-| `FIREBASE_SERVICE_ACCOUNT_PATH` | **Easiest.** Path to the downloaded service-account JSON, e.g. `./service-account.json` (git-ignored) |
-| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | **Secret.** Alternative to the path: the three values from the JSON. Keep the private key in quotes; `\n` escapes are fine |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | **Secret.** The `project_id`, `client_email` and `private_key` values from the service-account JSON. Keep the private key in quotes; `\n` escapes are fine |
 | `FILE_TOKEN_SECRET` | **Secret.** ≥32 chars, signs short-lived file links. `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
 | `SMTP_*`, `EMAIL_FROM` | **Secret.** Any SMTP provider (Google Workspace, Microsoft 365, Brevo, SendGrid, SES …) |
 | `SESSION_HOURS`, `MAX_UPLOAD_MB`, `FILE_LINK_TTL_SECONDS`, `NEXT_PUBLIC_DISPLAY_TIMEZONE` | Optional tuning |
