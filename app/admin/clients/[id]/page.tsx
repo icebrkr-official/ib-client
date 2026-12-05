@@ -10,7 +10,7 @@ import { env } from "@/lib/server/env";
 import { ButtonLink, Card, CardHeader, EmptyState, PageHeader, StatusBadge } from "@/components/ui/primitives";
 import { ClientFormButton, ClientStatusButton } from "@/components/admin/client-form";
 import { CreateUserButton } from "@/components/admin/user-forms";
-import { UploadDocumentButton } from "@/components/admin/document-forms";
+import { ReplaceFileButton, UploadDocumentButton } from "@/components/admin/document-forms";
 import { UsersTable } from "@/components/admin/users-table";
 import { DocumentRow } from "@/components/documents";
 import { ProjectSummary } from "@/components/project-status";
@@ -121,7 +121,7 @@ export default async function ClientDetailPage({ params }: PageProps<"/admin/cli
           ) : (
             docs.map((d) => (
               <div key={d.id} className={d.status === "archived" ? "opacity-60" : undefined}>
-                <DocumentRow doc={d} base="admin" />
+                <DocumentRow doc={d} base="admin" extra={d.interactive ? <ReplaceFileButton doc={d} maxMb={env.maxUploadMb} size="sm" variant="secondary" /> : undefined} />
               </div>
             ))
           )}

@@ -24,19 +24,19 @@ export function VersionHistory({ docId, versions, current, showUploader }: { doc
         <tbody className="divide-y divide-slate-100">
           {versions.map((v) => (
             <tr key={v.version}>
-              <Td>
+              <Td label="Version">
                 <span className="font-medium text-slate-900">v{v.version}</span> {v.version === current && <Badge tone="green">Latest</Badge>}
               </Td>
-              <Td>
+              <Td label="File">
                 <span className="block max-w-[16rem] truncate" title={v.fileName}>
                   {v.fileName}
                 </span>
                 <span className="text-xs text-slate-400">{formatBytes(v.size)}</span>
               </Td>
-              <Td className="whitespace-nowrap">{formatDateTime(v.uploadedAt)}</Td>
-              {showUploader && <Td className="text-xs">{v.uploadedByEmail}</Td>}
-              <Td className="max-w-xs text-xs text-slate-500">{v.note || "—"}</Td>
-              <Td className="text-right">
+              <Td label="Uploaded" className="whitespace-nowrap">{formatDateTime(v.uploadedAt)}</Td>
+              {showUploader && <Td label="By" className="text-xs">{v.uploadedByEmail}</Td>}
+              <Td label="Note" className="max-w-xs text-xs text-slate-500">{v.note || "—"}</Td>
+              <Td label="Actions" className="text-right">
                 <DownloadButton documentId={docId} version={v.version} label={`v${v.version}`} />
               </Td>
             </tr>

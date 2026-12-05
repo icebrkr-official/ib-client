@@ -62,7 +62,7 @@ export function AccessPicker({ users, value, onChange }: { users: ClientUsers[st
   );
 }
 
-function FileInput({ file, onChange, maxMb }: { file: File | null; onChange: (f: File | null) => void; maxMb: number }) {
+function FileInput({ file, onChange, maxMb, htmlOnly }: { file: File | null; onChange: (f: File | null) => void; maxMb: number; htmlOnly?: boolean }) {
   return (
     <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-6 text-center hover:border-brand-400 hover:bg-brand-50/40">
       <FileUp className="size-6 text-slate-400" />
@@ -73,8 +73,8 @@ function FileInput({ file, onChange, maxMb }: { file: File | null; onChange: (f:
       ) : (
         <span className="text-sm text-slate-600">Click to choose a file</span>
       )}
-      <span className="text-xs text-slate-400">PDF, Office, images, CSV/TXT, ZIP or HTML deliverables · max {maxMb} MB</span>
-      <input type="file" className="sr-only" accept={ACCEPT_ATTR} onChange={(e) => onChange(e.target.files?.[0] ?? null)} />
+      <span className="text-xs text-slate-400">{htmlOnly ? "HTML file (.html / .htm)" : "PDF, Office, images, CSV/TXT, ZIP or HTML deliverables"} · max {maxMb} MB</span>
+      <input type="file" className="sr-only" accept={htmlOnly ? ".html,.htm" : ACCEPT_ATTR} onChange={(e) => onChange(e.target.files?.[0] ?? null)} />
     </label>
   );
 }
@@ -199,17 +199,102 @@ export function UploadDocumentButton({ clients, users, defaultClientId, maxMb, l
   );
 }
 
+type ReplaceTarget = Pick<PortalDocument, "id" | "title" | "currentVersion" | "interactive" | "status">;
+
+/**
+ * Upload a new version of a document. For interactive HTML deliverables this is
+ * the "Update HTML" action: the new HTML replaces what clients see in the viewer,
+ * and every earlier version is kept in the version history.
+ */
+export function ReplaceFileButton({ doc, maxMb, size = "md", variant = "primary", className }: {
+  doc: ReplaceTarget;
+  maxMb: number;
+  size?: "sm" | "md";
+  variant?: "primary" | "secondary";
+  className?: string;
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [note, setNote] = useState("");
+  const [notify, setNotify] = useState(true);
+  const html = doc.interactive;
+  const close = () => {
+    setOpen(false);
+    setFile(null);
+    setNote("");
+  };
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!file) return toast.error(html ? "Choose the new HTML file." : "Choose a file.");
+    if (html && !/.html?$/i.test(file.name)) return toast.error("Interactive deliverables must be replaced with an .html file.");
+    if (file.size > maxMb * 1024 * 1024) return toast.error(`Files must be ${maxMb} MB or smaller.`);
+    setLoading(true);
+    try {
+      const fd = new FormData();
+      fd.set("file", file);
+      fd.set("note", note);
+      fd.set("notify", String(notify));
+      fd.set("expectedVersion", String(doc.currentVersion));
+      const res = await api<{ version: number; update: UploadSummary }>(`/api/admin/documents/${doc.id}/versions`, { body: fd });
+      toast.success(`${html ? "HTML updated" : "New version uploaded"} — "${doc.title}" is now v${res.version}.${updateMessage(res.update)}`);
+      close();
+      router.refresh();
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const formId = `replace-${doc.id}`;
+  return (
+    <>
+      <Button size={size} variant={variant} className={className} onClick={() => setOpen(true)} disabled={doc.status === "archived"} title={doc.status === "archived" ? "Restore the document first" : undefined}>
+        <FileUp className={size === "sm" ? "size-3.5" : "size-4"} /> {html ? "Update HTML" : "Replace / new version"}
+      </Button>
+      <Modal
+        open={open}
+        onClose={close}
+        title={html ? `Update HTML — ${doc.title}` : `New version — ${doc.title}`}
+        description={`Currently v${doc.currentVersion}. ${html ? "Clients will see the new HTML immediately; " : ""}earlier versions are kept in the version history.`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={close}>
+              Cancel
+            </Button>
+            <Button type="submit" form={formId} loading={loading}>
+              {html ? "Publish" : "Upload"} v{doc.currentVersion + 1}
+            </Button>
+          </>
+        }
+      >
+        <form id={formId} onSubmit={submit} className="space-y-4">
+          <FileInput file={file} onChange={setFile} maxMb={maxMb} htmlOnly={html} />
+          <Field label="What changed? (optional)" htmlFor={`${formId}-note`}>
+            <Input id={`${formId}-note`} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder={html ? "e.g. Updated pricing tab" : "e.g. Updated pricing in section 4"} />
+          </Field>
+          <label className="flex items-center gap-2.5 text-sm text-slate-700">
+            <input type="checkbox" className="size-4 accent-brand-900" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+            Notify authorised users about the update
+          </label>
+        </form>
+      </Modal>
+    </>
+  );
+}
+
 /** Admin controls on the document detail page. */
 export function DocumentManager({ doc, users, maxMb }: { doc: PortalDocument; users: ClientUsers[string]; maxMb: number }) {
   const router = useRouter();
   const toast = useToast();
-  const [mode, setMode] = useState<null | "edit" | "access" | "version" | "archive">(null);
+  const [mode, setMode] = useState<null | "edit" | "access" | "archive">(null);
   const [loading, setLoading] = useState(false);
   const [details, setDetails] = useState({ title: doc.title, description: doc.description, category: doc.category });
   const [access, setAccess] = useState<Access>(doc.access);
-  const [file, setFile] = useState<File | null>(null);
-  const [note, setNote] = useState("");
-  const [notify, setNotify] = useState(true);
   const close = () => setMode(null);
 
   async function patch(body: Record<string, unknown>, message: string) {
@@ -226,35 +311,10 @@ export function DocumentManager({ doc, users, maxMb }: { doc: PortalDocument; us
     }
   }
 
-  async function uploadVersion(e: FormEvent) {
-    e.preventDefault();
-    if (!file) return toast.error("Choose a file.");
-    setLoading(true);
-    try {
-      const fd = new FormData();
-      fd.set("file", file);
-      fd.set("note", note);
-      fd.set("notify", String(notify));
-      fd.set("expectedVersion", String(doc.currentVersion));
-      const res = await api<{ version: number; update: UploadSummary }>(`/api/admin/documents/${doc.id}/versions`, { body: fd });
-      toast.success(`Version ${res.version} uploaded.${updateMessage(res.update)}`);
-      setFile(null);
-      setNote("");
-      close();
-      router.refresh();
-    } catch (err) {
-      toast.error((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   const archived = doc.status === "archived";
   return (
     <div className="flex flex-wrap gap-2">
-      <Button onClick={() => setMode("version")} disabled={archived}>
-        <FileUp className="size-4" /> Replace / new version
-      </Button>
+      <ReplaceFileButton doc={doc} maxMb={maxMb} />
       <Button variant="secondary" onClick={() => setMode("edit")}>
         <Pencil className="size-4" /> Edit details
       </Button>
@@ -264,20 +324,6 @@ export function DocumentManager({ doc, users, maxMb }: { doc: PortalDocument; us
       <Button variant="secondary" onClick={() => (archived ? patch({ status: "active" }, "Document restored.") : setMode("archive"))} loading={loading && mode === null}>
         {archived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />} {archived ? "Restore" : "Archive"}
       </Button>
-
-      <Modal open={mode === "version"} onClose={close} title="Upload a new version" description={`Current: v${doc.currentVersion}. Earlier versions are kept and remain downloadable.`}
-        footer={<><Button variant="secondary" onClick={close}>Cancel</Button><Button type="submit" form="version-form" loading={loading}>Upload v{doc.currentVersion + 1}</Button></>}>
-        <form id="version-form" onSubmit={uploadVersion} className="space-y-4">
-          <FileInput file={file} onChange={setFile} maxMb={maxMb} />
-          <Field label="What changed? (optional)" htmlFor="v-note">
-            <Input id="v-note" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Updated pricing in section 4" />
-          </Field>
-          <label className="flex items-center gap-2.5 text-sm text-slate-700">
-            <input type="checkbox" className="size-4 accent-brand-900" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-            Notify authorised users about the new version
-          </label>
-        </form>
-      </Modal>
 
       <Modal open={mode === "edit"} onClose={close} title="Edit document details"
         footer={<><Button variant="secondary" onClick={close}>Cancel</Button><Button onClick={() => patch(details, "Details saved.")} loading={loading}>Save</Button></>}>

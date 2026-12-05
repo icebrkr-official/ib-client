@@ -6,7 +6,6 @@ import { requireClient } from "@/lib/server/session";
 import { visibleDocument } from "@/lib/server/portal";
 import { createFileToken, fileUrl } from "@/lib/server/tokens";
 import { Badge } from "@/components/ui/primitives";
-import { DownloadButton } from "@/components/documents";
 import { DeliverableViewer } from "@/components/deliverable-viewer";
 import { SANDBOX } from "@/components/document-preview";
 import { formatDate } from "@/lib/format";
@@ -34,7 +33,6 @@ export default async function DeliverableViewerPage({ params }: PageProps<"/port
             <Badge tone="accent">Interactive deliverable</Badge> Version {doc.currentVersion} · Updated {formatDate(doc.latest?.uploadedAt ?? doc.updatedAt)} · Confidential — shared under NDA
           </p>
         </div>
-        <DownloadButton documentId={doc.id} label="Download HTML" />
       </div>
       <DeliverableViewer src={src} title={doc.title} sandbox={SANDBOX} />
     </div>

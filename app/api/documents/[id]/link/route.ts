@@ -23,6 +23,10 @@ export const POST = handler(async (request: Request, ctx: RouteContext<"/api/doc
   if (!doc || !(await canReadDocument(user, doc))) throw fail(404, "Document not found.");
 
   const body = await parseJson(request, schema);
+  // Interactive HTML deliverables are view-only for clients: no download links.
+  if (user.role === "client" && doc.interactive && body.disposition === "attachment") {
+    throw fail(403, "This deliverable can be viewed in the portal but not downloaded.", "view_only");
+  }
   const version = body.version ?? doc.currentVersion;
   if (!(await getVersionRecord(id, version))) throw fail(404, "Version not found.");
 

@@ -5,11 +5,12 @@ import Link from "next/link";
 import { FileText, Lock, Search } from "lucide-react";
 import { Badge, Card, EmptyState, Input, Select, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
 import { DocIcon, DownloadButton } from "@/components/documents";
+import { ReplaceFileButton } from "@/components/admin/document-forms";
 import { CATEGORIES, CATEGORY_LABELS } from "@/lib/constants";
 import { formatBytes, formatDate } from "@/lib/format";
 import type { PortalDocument } from "@/lib/types";
 
-export function AdminDocumentsTable({ docs, clients }: { docs: PortalDocument[]; clients: { id: string; name: string }[] }) {
+export function AdminDocumentsTable({ docs, clients, maxMb }: { docs: PortalDocument[]; clients: { id: string; name: string }[]; maxMb: number }) {
   const [q, setQ] = useState("");
   const [client, setClient] = useState("");
   const [category, setCategory] = useState("");
@@ -76,7 +77,7 @@ export function AdminDocumentsTable({ docs, clients }: { docs: PortalDocument[];
           <tbody className="divide-y divide-slate-100">
             {shown.map((d) => (
               <tr key={d.id} className="hover:bg-slate-50/60">
-                <Td>
+                <Td label="Document">
                   <div className="flex items-center gap-3">
                     <DocIcon mime={d.latest?.mimeType} interactive={d.interactive} />
                     <div className="min-w-0">
@@ -89,12 +90,12 @@ export function AdminDocumentsTable({ docs, clients }: { docs: PortalDocument[];
                     </div>
                   </div>
                 </Td>
-                <Td className="text-xs">{names[d.clientId] ?? "—"}</Td>
-                <Td>
+                <Td label="Client" className="text-xs">{names[d.clientId] ?? "—"}</Td>
+                <Td label="Category">
                   <Badge tone="blue">{CATEGORY_LABELS[d.category]}</Badge>
                 </Td>
-                <Td>v{d.currentVersion}</Td>
-                <Td className="text-xs">
+                <Td label="Version">v{d.currentVersion}</Td>
+                <Td label="Access" className="text-xs">
                   {d.access.mode === "all" ? (
                     "All users"
                   ) : (
@@ -108,9 +109,12 @@ export function AdminDocumentsTable({ docs, clients }: { docs: PortalDocument[];
                     </span>
                   )}
                 </Td>
-                <Td className="whitespace-nowrap text-xs">{formatDate(d.updatedAt)}</Td>
-                <Td className="text-right">
-                  <DownloadButton documentId={d.id} />
+                <Td label="Updated" className="whitespace-nowrap text-xs">{formatDate(d.updatedAt)}</Td>
+                <Td label="Actions">
+                  <div className="flex justify-end gap-2">
+                    {d.interactive && <ReplaceFileButton doc={d} maxMb={maxMb} size="sm" variant="secondary" />}
+                    <DownloadButton documentId={d.id} />
+                  </div>
                 </Td>
               </tr>
             ))}

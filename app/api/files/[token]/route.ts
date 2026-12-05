@@ -47,6 +47,15 @@ export async function GET(request: Request, ctx: RouteContext<"/api/files/[token
   const version = await getVersionRecord(doc.id, payload.v);
   if (!version?.blobId) return deny(404, "File not found.");
 
+  // Clients may only *view* interactive HTML deliverables, inside the portal's
+  // viewer: never as a download, and never opened directly in a browser tab
+  // (where "Save page as…" would be one click away).
+  if (user.role === "client" && (doc.interactive || version.mimeType === "text/html")) {
+    if (payload.m !== "inline") return deny(403, "This deliverable can be viewed in the portal but not downloaded.");
+    const dest = request.headers.get("sec-fetch-dest");
+    if (dest && dest !== "iframe") return deny(403, "Open this deliverable from the icebrkr Client Portal.");
+  }
+
   const blob = await streamBlob(version.blobId);
   if (!blob) return deny(404, "File not found.");
 

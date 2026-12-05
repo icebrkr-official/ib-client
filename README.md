@@ -21,7 +21,7 @@ A private, invite-only portal where icebrkr administrators manage client organis
 | **Client dashboard** | Overview (company, welcome message, project status, recent updates, recent documents) · Client Deliverables · Documents (search/filter/sort, grouped by category, preview, download, version history) · Project (details, proposals, planning, deliverables, reports, update timeline) · Notifications (read/unread, links to documents). |
 | **Admin console** | Dashboard · Clients (create/edit/activate/deactivate, assign admins, project info) · Users (create clients/admins, roles, organisation, deactivate/reactivate, password reset) · Documents (upload, categories, versions, replace, archive/restore, per-user access, history) · **Send Update** · Audit Log (filters, pagination, CSV export, acceptance records) · Legal Documents. |
 | **Send Update** | Choose client → title → message → optional document → individual emails with a secure portal link to every authorised user of that client only (restricted documents notify only their permitted users) → in-portal notification → audit entry. |
-| **Interactive deliverables** | HTML files are published as interactive deliverables and rendered unmodified in a sandboxed viewer (all tabs, charts and scripts keep working). |
+| **Interactive deliverables** | HTML files are published as interactive deliverables and rendered unmodified in a sandboxed viewer (all tabs, charts and scripts keep working). They are **view-only for clients**: no download button, download links are refused server-side, and the file cannot be opened directly in a browser tab. Admins update one with **Update HTML** (Documents list, the client page or the document page); previous versions stay in the version history. |
 | **Audit** | Logins/logouts/blocked logins, acceptances, uploads/versions/downloads/previews, access changes, archive/restore, account creation/(de)activation/role changes/password resets, client changes, legal edits, updates sent. |
 
 ---
@@ -57,7 +57,7 @@ Fill in `.env.local` (all variables are documented in [`.env.example`](.env.exam
 
 | Variable | Notes |
 | --- | --- |
-| `APP_URL` | Public URL, used in email links |
+| `APP_URL` | Public URL used in every email link (invites, password resets, updates). Defaults to `https://clients.icebrkr.space` |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | **Secret.** The `project_id`, `client_email` and `private_key` values from the service-account JSON. Keep the private key in quotes; `\n` escapes are fine |
 | `FILE_TOKEN_SECRET` | **Secret.** ≥32 chars, signs short-lived file links. `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
 | `SMTP_*`, `EMAIL_FROM` | **Secret.** Any SMTP provider (Google Workspace, Microsoft 365, Brevo, SendGrid, SES …) |
@@ -144,6 +144,7 @@ Provide the same environment variables (use Secret Manager for the secrets). On 
 - **Server-side authorization everywhere.** Every page calls `requireClient/requireAdmin/requireSuperAdmin`, and every API route calls `authorize()`; the session is looked up in Firestore on every request, and the profile (role, status, organisation) is re-read each time. Deactivating a user or client takes effect immediately.
 - **Client isolation.** Client users only ever see documents where `clientId` = their organisation *and* the document is active *and* (access = all *or* they are on the allow-list). Every icebrkr admin can access all clients; client users can never see another organisation. Firestore rules deny all direct client access.
 - **Private files, no public URLs.** Downloads use `POST /api/documents/:id/link`, which returns a link signed with HMAC-SHA256, bound to the requesting user, valid for 120 s, and still requiring the same user's live session. Responses are `Cache-Control: no-store`, `nosniff`, `Content-Disposition` controlled.
+- **View-only deliverables.** For client users, `/api/documents/:id/link` refuses `attachment` links for HTML deliverables, and `/api/files/:token` serves them only inline into the portal's iframe (`Sec-Fetch-Dest: iframe`). Note that anything displayed in a browser can ultimately be captured (screenshots, dev tools); this prevents casual downloading, not a determined user.
 - **Interactive HTML sandboxing.** Deliverables are served with a `Content-Security-Policy: sandbox allow-scripts …` header and shown in a sandboxed iframe: their scripts run, but in an opaque origin with no access to portal cookies, storage or APIs, and no network access (`connect-src 'none'`).
 - **Uploads.** Extension allow-list, MIME derived server-side, magic-byte signature check, size limit, filename sanitisation.
 - **Passwords.** Hashed with scrypt (N=32768, r=8, p=1, 16-byte salt) in `users.passwordHash`; never returned by any page or API. Policy: ≥10 characters with a letter and a number. Passwords are never generated for or emailed to users — accounts start with no password and a single-use setup link. Unknown emails take the same time and get the same error as wrong passwords.

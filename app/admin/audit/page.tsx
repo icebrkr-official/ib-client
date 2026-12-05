@@ -172,15 +172,15 @@ async function Acceptances({ scope, names }: { scope: string[] | "all"; names: R
           <tbody className="divide-y divide-slate-100">
             {rows.map((a) => (
               <tr key={a.id}>
-                <Td>
+                <Td label="User">
                   <span className="block font-medium text-slate-900">{a.displayName}</span>
                   <span className="text-xs text-slate-500">{a.email}</span>
                 </Td>
-                <Td className="text-xs">{a.clientId ? names[a.clientId] ?? "—" : "—"}</Td>
-                <Td className="text-xs">✓ v{a.ndaVersion}</Td>
-                <Td className="text-xs">✓ v{a.termsVersion}</Td>
-                <Td className="whitespace-nowrap text-xs">{formatDateTime(a.acceptedAt)}</Td>
-                <Td className="font-mono text-xs text-slate-400">{a.ip ?? "—"}</Td>
+                <Td label="Client" className="text-xs">{a.clientId ? names[a.clientId] ?? "—" : "—"}</Td>
+                <Td label="NDA" className="text-xs">✓ v{a.ndaVersion}</Td>
+                <Td label="Terms" className="text-xs">✓ v{a.termsVersion}</Td>
+                <Td label="Accepted" className="whitespace-nowrap text-xs">{formatDateTime(a.acceptedAt)}</Td>
+                <Td label="IP" className="font-mono text-xs text-slate-400">{a.ip ?? "—"}</Td>
               </tr>
             ))}
           </tbody>

@@ -37,7 +37,7 @@ Both flags must be `true`; versions must equal the current versions (`409 stale_
 ## Documents & files (all roles)
 
 ### `POST /api/documents/:id/link` — get a short-lived file URL
-Roles: SA, A (managed clients), C (visible documents only). Body: `{ "version"?: number, "disposition"?: "attachment" | "inline" }` (defaults: latest version, attachment).
+Roles: SA, A, C (visible documents only). Body: `{ "version"?: number, "disposition"?: "attachment" | "inline" }` (defaults: latest version, attachment). Client users get `403 view_only` for `attachment` on interactive HTML deliverables.
 `200 { url: "/api/files/<token>", expiresIn: 120 }` · `404` if the caller may not read the document.
 
 ### `GET /api/files/:token` — stream a file

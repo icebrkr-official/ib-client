@@ -3,7 +3,7 @@ import "server-only";
 export const SESSION_COOKIE = "__session"; // the only cookie name Firebase Hosting forwards
 
 export const env = {
-  appUrl: (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
+  appUrl: (process.env.APP_URL || "https://clients.icebrkr.space").replace(/\/$/, ""),
   superAdminEmail: (process.env.SUPER_ADMIN_EMAIL || "bennet@icebrkr.one").toLowerCase(),
   sessionHours: clamp(Number(process.env.SESSION_HOURS || 8), 1, 336),
   maxUploadMb: clamp(Number(process.env.MAX_UPLOAD_MB || 15), 1, 50),

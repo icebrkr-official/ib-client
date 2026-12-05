@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowDownUp,
@@ -122,7 +122,7 @@ export function DocumentBrowser({ documents, initialCategory = "" }: { documents
   );
 }
 
-export function DocumentRow({ doc, base = "portal" }: { doc: PortalDocument; base?: "portal" | "admin" }) {
+export function DocumentRow({ doc, base = "portal", extra }: { doc: PortalDocument; base?: "portal" | "admin"; extra?: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -142,14 +142,16 @@ export function DocumentRow({ doc, base = "portal" }: { doc: PortalDocument; bas
           </div>
         </div>
       </div>
-      <div className="flex shrink-0 gap-2 pl-12 sm:pl-0">
+      <div className="flex shrink-0 flex-wrap gap-2 pl-12 sm:pl-0">
+        {extra}
         <Link
           href={docHref(doc, base)}
           className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 shadow-sm hover:bg-slate-50"
         >
           <Eye className="size-3.5" /> {doc.interactive ? "Open" : "View"}
         </Link>
-        <DownloadButton documentId={doc.id} />
+        {/* Interactive HTML deliverables are view-only for clients. */}
+        {!(base === "portal" && doc.interactive) && <DownloadButton documentId={doc.id} />}
       </div>
     </div>
   );

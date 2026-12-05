@@ -72,3 +72,68 @@ dialog::backdrop {
 .signal-bar {
   background: linear-gradient(90deg, #fc3933 0 33.3%, #fda520 33.3% 66.6%, #4caa2a 66.6% 100%);
 }
+
+/* ---------------------------------------------------------------------------
+ * Responsive tables: below 768px every row becomes a card. The first cell is
+ * the row's title; every other cell shows its column name (data-label) on the
+ * left and its value on the right.
+ * ------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .rtable thead {
+    display: none;
+  }
+  .rtable,
+  .rtable tbody,
+  .rtable tr,
+  .rtable td {
+    display: block;
+    width: 100%;
+  }
+  .rtable tr {
+    padding: 0.875rem 1rem;
+  }
+  .rtable td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.3rem 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    white-space: normal !important;
+    text-align: right !important;
+    overflow-wrap: anywhere;
+  }
+  .rtable td > * {
+    min-width: 0;
+  }
+  .rtable td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    max-width: 45%;
+    text-align: left;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64645f;
+  }
+  /* Title cell: full width, left-aligned, no label. */
+  .rtable td:first-child {
+    display: block;
+    text-align: left !important;
+    padding-bottom: 0.5rem !important;
+  }
+  .rtable td:first-child::before,
+  .rtable td:not([data-label])::before {
+    content: none;
+  }
+  /* Action cells: buttons line up on the right, label hidden. */
+  .rtable td[data-label="Actions"]::before {
+    content: none;
+  }
+  .rtable td[data-label="Actions"] {
+    justify-content: flex-end;
+    padding-top: 0.5rem !important;
+  }
+}

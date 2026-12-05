@@ -68,16 +68,16 @@ export default async function UpdatesPage({ searchParams }: PageProps<"/admin/up
               <tbody className="divide-y divide-slate-100">
                 {history.map((n) => (
                   <tr key={n.id}>
-                    <Td>
+                    <Td label="Update">
                       <span className="block font-medium text-slate-900">{n.title}</span>
                       {n.documentTitle && <span className="text-xs text-slate-500">📄 {n.documentTitle}</span>}
                     </Td>
-                    <Td className="text-xs">{names[n.clientId] ?? "—"}</Td>
-                    <Td className="text-xs">
+                    <Td label="Client" className="text-xs">{names[n.clientId] ?? "—"}</Td>
+                    <Td label="Delivery" className="text-xs">
                       <span className="block">{n.recipientIds.length} recipient(s) · {n.readBy.length} read</span>
                       {n.emailSent > 0 && <Badge tone="green">{n.emailSent} emailed</Badge>} {n.emailFailed > 0 && <Badge tone="red">{n.emailFailed} failed</Badge>}
                     </Td>
-                    <Td className="whitespace-nowrap text-xs">
+                    <Td label="Sent" className="whitespace-nowrap text-xs">
                       {formatDateTime(n.createdAt)}
                       <span className="block text-slate-400">{n.createdByEmail}</span>
                     </Td>

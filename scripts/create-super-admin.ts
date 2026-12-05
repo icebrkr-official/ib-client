@@ -53,7 +53,7 @@ async function main() {
 
   if (password) {
     await setPassword(uid, password);
-    console.log(`✔ Password set. Sign in at ${process.env.APP_URL || "http://localhost:3000"}/login`);
+    console.log(`✔ Password set. Sign in at ${process.env.APP_URL || "https://clients.icebrkr.space"}/login`);
   } else {
     const link = await issuePasswordLink(uid, "setup");
     console.log("\nOpen this single-use link (valid 7 days) to choose the super admin password:\n");

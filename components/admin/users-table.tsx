@@ -102,21 +102,21 @@ export function UsersTable({
               const prot = u.email.toLowerCase() === superEmail;
               return (
                 <tr key={u.uid} className="hover:bg-slate-50/60">
-                  <Td>
+                  <Td label="User">
                     <span className="block font-medium text-slate-900">{u.displayName}</span>
                     <span className="block text-xs text-slate-500">
                       {u.email}
                       {u.title && ` · ${u.title}`}
                     </span>
                   </Td>
-                  <Td>
+                  <Td label="Role">
                     <Badge tone={u.role === "client" ? "slate" : u.role === "admin" ? "blue" : "violet"}>{ROLE_LABELS[u.role]}</Badge>
                   </Td>
-                  {showClient && <Td className="text-xs">{u.clientId ? names[u.clientId] ?? "—" : "—"}</Td>}
-                  <Td>
+                  {showClient && <Td label="Client" className="text-xs">{u.clientId ? names[u.clientId] ?? "—" : "—"}</Td>}
+                  <Td label="Status">
                     <StatusBadge status={u.status} />
                   </Td>
-                  <Td className="text-xs">
+                  <Td label="NDA & Terms" className="text-xs">
                     {u.role !== "client" ? (
                       <span className="text-slate-400">n/a</span>
                     ) : accepted ? (
@@ -127,8 +127,8 @@ export function UsersTable({
                       <Badge tone="amber">{u.ndaAcceptedVersion ? "Re-acceptance due" : "Pending"}</Badge>
                     )}
                   </Td>
-                  <Td className="whitespace-nowrap text-xs">{formatDateTime(u.lastLoginAt)}</Td>
-                  <Td>
+                  <Td label="Last sign-in" className="whitespace-nowrap text-xs">{formatDateTime(u.lastLoginAt)}</Td>
+                  <Td label="Actions">
                     <UserActions user={u} clients={clients} isSuper={isSuper} isSelf={u.uid === selfUid} protectedAccount={prot} />
                   </Td>
                 </tr>

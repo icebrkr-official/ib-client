@@ -28,17 +28,17 @@ export function AuditTable({ entries, clientNames, compact }: { entries: AuditEn
       <tbody className="divide-y divide-slate-100">
         {entries.map((e) => (
           <tr key={e.id} className="align-top">
-            <Td className="whitespace-nowrap text-xs text-slate-500">{formatDateTime(e.createdAt)}</Td>
-            <Td>
+            <Td label="When" className="whitespace-nowrap text-xs text-slate-500">{formatDateTime(e.createdAt)}</Td>
+            <Td label="Action">
               <Badge tone={tone(e.action)}>{AUDIT_LABELS[e.action] ?? e.action}</Badge>
             </Td>
-            <Td className="min-w-[16rem] text-sm">{e.summary}</Td>
-            <Td className="text-xs">
+            <Td label="Details" className="min-w-[16rem] text-sm">{e.summary}</Td>
+            <Td label="User" className="text-xs">
               <span className="block text-slate-800">{e.actorEmail ?? "system"}</span>
               {e.actorRole && <span className="text-slate-400">{ROLE_LABELS[e.actorRole]}</span>}
             </Td>
-            {!compact && <Td className="whitespace-nowrap text-xs">{e.clientId ? clientNames[e.clientId] ?? "—" : "—"}</Td>}
-            {!compact && <Td className="font-mono text-xs text-slate-400">{e.ip ?? "—"}</Td>}
+            {!compact && <Td label="Client" className="whitespace-nowrap text-xs">{e.clientId ? clientNames[e.clientId] ?? "—" : "—"}</Td>}
+            {!compact && <Td label="IP" className="font-mono text-xs text-slate-400">{e.ip ?? "—"}</Td>}
           </tr>
         ))}
       </tbody>

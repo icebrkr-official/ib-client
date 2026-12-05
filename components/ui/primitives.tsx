@@ -103,7 +103,7 @@ export function Field({
 
 export function Card({ className, children, ...rest }: ComponentProps<"div">) {
   return (
-    <div className={cx("rounded-xl border border-slate-200 bg-white shadow-sm", className)} {...rest}>
+    <div className={cx("min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm", className)} {...rest}>
       {children}
     </div>
   );
@@ -161,8 +161,8 @@ export function StatusBadge({ status }: { status: string }) {
 export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
+      <div className="min-w-0 max-w-full">
+        <h1 className="break-words text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -225,10 +225,11 @@ export function PageSkeleton() {
 
 /* --------------------------------------------------------------- Table */
 
+/** Responsive table: a normal table from `md` up, stacked labelled cards on phones (see .rtable in globals.css). */
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx("overflow-x-auto", className)}>
-      <table className="min-w-full divide-y divide-slate-100 text-sm">{children}</table>
+    <div className={cx("relative md:overflow-x-auto", className)}>
+      <table className="rtable min-w-full divide-y divide-slate-100 text-sm">{children}</table>
     </div>
   );
 }
@@ -241,6 +242,11 @@ export function Th({ children, className }: { children?: ReactNode; className?: 
   );
 }
 
-export function Td({ children, className }: { children?: ReactNode; className?: string }) {
-  return <td className={cx("px-4 py-3 align-middle text-slate-700", className)}>{children}</td>;
+/** `label` is shown next to the value when the table stacks into cards on small screens. */
+export function Td({ children, className, label }: { children?: ReactNode; className?: string; label?: string }) {
+  return (
+    <td data-label={label || undefined} className={cx("px-4 py-3 align-middle text-slate-700", className)}>
+      {children}
+    </td>
+  );
 }

@@ -69,16 +69,16 @@ export function ClientsTable({ rows, showAdmins }: { rows: Row[]; showAdmins: bo
           <tbody className="divide-y divide-slate-100">
             {shown.map((r) => (
               <tr key={r.id} className="hover:bg-slate-50/60">
-                <Td>
+                <Td label="Client">
                   <Link href={`/admin/clients/${r.id}`} className="font-medium text-slate-900 hover:text-brand-700">
                     {r.name}
                   </Link>
                   {r.industry && <span className="block text-xs text-slate-500">{r.industry}</span>}
                 </Td>
-                <Td>
+                <Td label="Status">
                   <StatusBadge status={r.status} />
                 </Td>
-                <Td className="min-w-[10rem]">
+                <Td label="Project" className="min-w-[10rem]">
                   <div className="flex items-center gap-2">
                     <ProgressBar value={r.progress} />
                     <span className="text-xs text-slate-500">{r.progress}%</span>
@@ -87,10 +87,10 @@ export function ClientsTable({ rows, showAdmins }: { rows: Row[]; showAdmins: bo
                     <StatusBadge status={r.projectStatus} />
                   </span>
                 </Td>
-                <Td>{r.users}</Td>
-                <Td>{r.documents}</Td>
-                {showAdmins && <Td className="text-xs">{r.admins.length ? r.admins.join(", ") : <span className="text-slate-400">—</span>}</Td>}
-                <Td className="whitespace-nowrap text-xs">{formatDate(r.createdAt)}</Td>
+                <Td label="Users">{r.users}</Td>
+                <Td label="Documents">{r.documents}</Td>
+                {showAdmins && <Td label="Account managers" className="text-xs">{r.admins.length ? r.admins.join(", ") : <span className="text-slate-400">—</span>}</Td>}
+                <Td label="Created" className="whitespace-nowrap text-xs">{formatDate(r.createdAt)}</Td>
               </tr>
             ))}
           </tbody>

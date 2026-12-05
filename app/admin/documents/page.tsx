@@ -21,7 +21,7 @@ export default async function AdminDocumentsPage() {
         description="Upload, version and control access to client documents."
         actions={<UploadDocumentButton clients={opts} users={usersByClient(users)} maxMb={env.maxUploadMb} />}
       />
-      <AdminDocumentsTable docs={docs} clients={clients.map((c) => ({ id: c.id, name: c.name }))} />
+      <AdminDocumentsTable docs={docs} clients={clients.map((c) => ({ id: c.id, name: c.name }))} maxMb={env.maxUploadMb} />
     </>
   );
 }
