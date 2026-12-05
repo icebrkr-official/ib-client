@@ -18,10 +18,7 @@ Set these in .env.local (then restart), copied from the service-account key JSON
 (Firebase console → Project settings → Service accounts → "Generate new private key"):
   FIREBASE_PROJECT_ID=...
   FIREBASE_CLIENT_EMAIL=...
-  FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----
-...
------END PRIVATE KEY-----
-"
+  FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----\\n"
 Alternatively set GOOGLE_APPLICATION_CREDENTIALS, or run on Google Cloud with a service account.
 For local testing without a real project: FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`;
 
