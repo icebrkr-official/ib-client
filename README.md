@@ -121,7 +121,7 @@ The app needs a Node.js server (route handlers, session cookies, streaming downl
 
 **Vercel**
 1. Import the repository. Framework preset: Next.js.
-2. Add every variable from `.env.example` under *Settings → Environment Variables* (paste `FIREBASE_PRIVATE_KEY` with its quotes/`\n`s).
+2. Add every variable from `.env.example` under *Settings → Environment Variables*. For `FIREBASE_PRIVATE_KEY`, paste the `private_key` value from the service-account JSON as-is — with or without quotes, with `\n` escapes or real line breaks; the app normalises it. After changing environment variables, **redeploy** so they take effect.
 3. Set `APP_URL` to the production URL (used in invitation, reset and update emails).
 4. Deploy. Body size limits: Vercel functions accept request bodies up to 4.5 MB, so on Vercel set `MAX_UPLOAD_MB=4` or use a host without that limit for larger uploads.
 

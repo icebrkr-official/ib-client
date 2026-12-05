@@ -1,6 +1,7 @@
 import "server-only";
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import { normalizePrivateKey } from "./private-key";
 
 /**
  * Cloud Firestore (server-side only) — the portal's single database. It holds
@@ -22,6 +23,13 @@ Set these in .env.local (then restart), copied from the service-account key JSON
 Alternatively set GOOGLE_APPLICATION_CREDENTIALS, or run on Google Cloud with a service account.
 For local testing without a real project: FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`;
 
+/** Diagnostic for an unreadable key — describes its shape, never its content. */
+const INVALID_KEY_MESSAGE = (raw: string) =>
+  `FIREBASE_PRIVATE_KEY could not be parsed (length ${raw.length}, ` +
+  `starts with ${JSON.stringify(raw.trim().slice(0, 12))}, contains "BEGIN PRIVATE KEY": ${raw.includes("BEGIN PRIVATE KEY")}). ` +
+  `Paste the "private_key" value from the service-account JSON exactly as it appears there ` +
+  `(with or without the surrounding quotes, "\\n" escapes or real line breaks are all accepted), then redeploy.`;
+
 function createApp(): App {
   const existing = getApps()[0];
   if (existing) return existing;
@@ -29,9 +37,16 @@ function createApp(): App {
   // Service-account values from the environment.
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
-  if (clientEmail && privateKey) {
-    return initializeApp({ credential: cert({ projectId, clientEmail, privateKey }), projectId });
+  const rawKey = process.env.FIREBASE_PRIVATE_KEY;
+  if (clientEmail && rawKey) {
+    const privateKey = normalizePrivateKey(rawKey);
+    if (!privateKey) throw new Error(INVALID_KEY_MESSAGE(rawKey));
+    try {
+      return initializeApp({ credential: cert({ projectId, clientEmail, privateKey }), projectId });
+    } catch (e) {
+      if ((e as { code?: string }).code === "app/invalid-credential") throw new Error(INVALID_KEY_MESSAGE(rawKey));
+      throw e;
+    }
   }
 
   // Otherwise: emulator, GOOGLE_APPLICATION_CREDENTIALS, or a Google Cloud runtime identity.
